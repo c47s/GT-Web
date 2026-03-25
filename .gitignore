@@ -1,0 +1,5 @@
+.session-secret
+*.db
+bin/*
+
+node_modules

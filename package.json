@@ -1,0 +1,19 @@
+{
+  "name": "gt-web",
+  "version": "1.0.0",
+  "description": "Browser-based terminal frontend for gt-client",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "node-pty": "^1.1.0",
+    "ws": "^8.20.0",
+    "@xterm/xterm": "^6.0.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "express-session": "^1.19.0",
+    "better-sqlite3": "^12.8.0",
+    "bcrypt": "^6.0.0"
+  }
+}
