@@ -29,7 +29,7 @@ function generateToken() {
 }
 
 function generateInvite(maxUses, expiresAt, token = generateToken()) {
-    result = db.prepare("INSERT INTO invites (token, max_uses, expires_at) VALUES (?, ?, ?)").run(token, maxUses, expiresAt);
+    db.prepare("INSERT INTO invites (token, max_uses, expires_at) VALUES (?, ?, ?)").run(token, maxUses, expiresAt);
     return token
 }
 
@@ -56,9 +56,10 @@ async function hashPass(password) {
     return await bcrypt.hash(password, SALT_ROUNDS);
 }
 
+const SKULL = bcrypt.hashSync("skull", SALT_ROUNDS); // Thwart timing attacks
 async function checkPass(username, password) {
     const row = db.prepare("SELECT password_hash FROM users WHERE username = ?").get(username);
-    return row && await bcrypt.compare(password, row.password_hash)
+    return await bcrypt.compare(password, row?.password_hash ?? SKULL) && !!row;
 }
 
 async function insertUser(username, password, resetPassword) {
@@ -104,8 +105,8 @@ module.exports = {
     getInvites,
     checkInvite,
     checkPass,
-    addUser: (uname, pwd) => {insertUser(uname, pwd)},
-    setUser: (uname, pwd) => {insertUser(uname, pwd, true)},
+    addUser: (uname, pwd) => insertUser(uname, pwd),
+    setUser: (uname, pwd) => insertUser(uname, pwd, true),
     delUser,
     getUsers,
     registerFromInvite,

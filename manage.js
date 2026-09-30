@@ -47,7 +47,7 @@ async function main() {
         log.error("Usage: node manage.js add <username> <password>");
         process.exit(1);
       }
-      db.setUser(username, password)
+      db.addUser(username, password)
       log.log(`User '${username}' saved.`);
       break;
     }

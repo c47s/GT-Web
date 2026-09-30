@@ -1,0 +1,29 @@
+node_modules
+npm-debug.log*
+
+# dev/runtime state — never bake these into the image
+*.db
+*.db-journal
+.session-secret
+.gridtac_bak.json
+
+# vcs / misc
+.git
+.gitignore
+.gitattributes
+shell.nix
+LICENSE
+README.md
+DOCKER.md
+.env
+.env.*
+
+# docker meta files (no reason to COPY these into build context layers)
+Dockerfile
+.dockerignore
+deploy.sh
+
+# the ssh-tunnel container's own package, if you keep it nested here —
+# unrelated to gt-web's own image, no reason to send it up as part of
+# gt-web's build context
+gt-web-tunnel/

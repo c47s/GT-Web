@@ -40,7 +40,7 @@ const sessionMiddleware = session({
   secret: SECRET,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: "strict" },
+  cookie: { httpOnly: true, sameSite: "lax", secure: true },
 });
 
 // ---------------------------------------------------------------------------
@@ -63,6 +63,7 @@ const app    = express();
 const server = http.createServer(app);
 
 app.use(sessionMiddleware);
+app.set("trust proxy", 1);
 app.use(express.urlencoded({ extended: false }));
 
 // Served publicly — no need to protect these static library files
@@ -276,7 +277,15 @@ app.get("/play", (req, res) => {
 // WebSocket handshake completes
 const wss = new WebSocketServer({ noServer: true });
 
+const EXPECTED_ORIGIN = new URL(BASE_URL).origin;
 server.on("upgrade", (req, socket, head) => {
+  // Reject WS requests coming from other domains (Potential CSWSH)
+  if (req.headers.origin !== EXPECTED_ORIGIN) {
+    socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+    socket.destroy();
+    return;
+  }
+
   // WebSocket upgrade requests don't go through the Express middleware stack,
   // so we run the session middleware manually here
   sessionMiddleware(req, {}, () => {
@@ -303,7 +312,7 @@ wss.on("connection", (ws, req) => {
 
   let proc;
   try {
-    proc = pty.spawn(GT_BINARY, ["--server", GT_SERVER, "--port", GT_PORT, "--username", username], {
+    proc = pty.spawn(GT_BINARY, ["--server", `http://${GT_SERVER}:${GT_PORT}`, "--username", username], {
       name: "xterm-256color",
       cols: 80,
       rows: 24,
